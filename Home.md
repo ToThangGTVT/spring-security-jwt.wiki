@@ -24,3 +24,10 @@ Thêm các dependency:
     <version>1.4.0</version>
 </dependency>
 ```
+
+Các dependency được sử dụng cho việc sử dụng jwt để xác thực người dùng trong REST-APIs
+
+Cấu trúc project như sau. Chú ý phần khoanh đỏ
+
+![ảnh](https://user-images.githubusercontent.com/33534455/88455494-e6787f80-ce9f-11ea-8dd5-051cfeb21238.png)
+
