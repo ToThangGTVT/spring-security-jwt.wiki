@@ -197,3 +197,90 @@ public class JwtTokenProvider {
 
 Lớp này có nhiệm vụ là tạo token khi có requet gửi username và password vào "/login" với method POST, thực hiện kiểm tra tính hợp lệ của token, và cuối cùng là lấy ra các thông tin cần thiết của người dùng đã được mã hóa trong token để sử dụng cho việc thực hiện gọi APIs
 
+Để Spring security kiểm tra và thực hiện xác thực được người dùng ta cần có thêm **UserDetails** và **UserDetailsService**. Đây là 2 interface build-in của Spring Security.
+
+```java
+@Getter
+@Setter
+@ToString
+public class CustomUserDetail implements UserDetails {
+
+    private User user;
+
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return null;
+    }
+
+    @Override
+    public String getPassword() {
+        return user.getPassword();
+    }
+
+    @Override
+    public String getUsername() {
+        return user.getUsername();
+    }
+
+    @Override
+    public boolean isAccountNonExpired() {
+        return true;
+    }
+
+    @Override
+    public boolean isAccountNonLocked() {
+        return true;
+    }
+
+    @Override
+    public boolean isCredentialsNonExpired() {
+        return true;
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return true;
+    }
+}
+```
+
+Implements **UserDetails** để tạo ra 1 người dùng có một số hành vi cơ bản như có đã hết hạn hay chưa đã được kích hoạt hay chưa, có những role gì ...
+
+```java
+@Service
+public class UserDetailServiceImpl implements UserDetailsService {
+
+    private UserRepo userRepo;
+
+    @Autowired
+    public UserDetailServiceImpl(UserRepo userRepo) {
+        this.userRepo = userRepo;
+    }
+
+    @Override
+    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+        List<User> userList = userRepo.findByUsername(username);
+        if (userList.size() == 0) {
+            return null;
+        } else {
+            CustomUserDetail customUserDetail = new CustomUserDetail();
+            customUserDetail.setUser(userList.get(0));
+            return customUserDetail;
+        }
+    }
+
+    public UserDetails loadUserById(String id) {
+        CustomUserDetail customUserDetail = new CustomUserDetail();
+        customUserDetail.setUser(userRepo.findBy_id(id));
+        return customUserDetail;
+    }
+    
+}
+```
+
+Implements **UserDetailsService** để tạo ra 1 lớp có chứ năng lấy thông tin của **UserDetails** 
+
+Clone project về chạy thôi👏👏👏
+
+DONE
+
